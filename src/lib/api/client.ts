@@ -1,3 +1,4 @@
+import { dev } from '$app/environment';
 import { env } from '$env/dynamic/public';
 import { goto } from '$app/navigation';
 import {
@@ -21,7 +22,9 @@ export class ApiError extends Error {
 }
 
 export function getApiBaseUrl(): string {
-	return (env.PUBLIC_BACKEND_API_URL || 'http://localhost:5030').replace(/\/+$/, '');
+	const fallback = dev ? 'http://localhost:5030' : 'https://api-hr.texastravels.cloud';
+	const configured = env.PUBLIC_BACKEND_API_URL?.trim();
+	return (configured || fallback).replace(/\/+$/, '');
 }
 
 let refreshPromise: Promise<string | null> | null = null;

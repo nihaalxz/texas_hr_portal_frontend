@@ -1,0 +1,15 @@
+.git
+.gitignore
+node_modules
+build
+.svelte-kit
+dist
+coverage
+test-results
+playwright-report
+.vscode
+.DS_Store
+Thumbs.db
+.env
+.env.development
+.env.test
