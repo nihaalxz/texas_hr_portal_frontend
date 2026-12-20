@@ -727,26 +727,26 @@
 		</div>
 
 		<div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border/60">
-			<div class="flex flex-wrap items-center gap-4">
-				<div class="flex items-center gap-2">
+			<div class="grid grid-cols-2 gap-3 w-full sm:w-auto sm:flex sm:flex-wrap sm:items-center sm:gap-4">
+				<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2 min-w-0">
 					<label for="salesmen-start-date" class="text-muted-foreground font-medium text-xs whitespace-nowrap">From</label>
 					<input
 						id="salesmen-start-date"
 						type="date"
 						bind:value={startDate}
 						onchange={handleCustomDateChange}
-						class="h-9 px-3 rounded-xl border border-border bg-background text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
+						class="h-9 w-full sm:w-auto px-3 rounded-xl border border-border bg-background text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
 					/>
 				</div>
 
-				<div class="flex items-center gap-2">
+				<div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2 min-w-0">
 					<label for="salesmen-end-date" class="text-muted-foreground font-medium text-xs whitespace-nowrap">To</label>
 					<input
 						id="salesmen-end-date"
 						type="date"
 						bind:value={endDate}
 						onchange={handleCustomDateChange}
-						class="h-9 px-3 rounded-xl border border-border bg-background text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
+						class="h-9 w-full sm:w-auto px-3 rounded-xl border border-border bg-background text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
 					/>
 				</div>
 
@@ -754,7 +754,7 @@
 					<button
 						type="button"
 						onclick={() => setPreset('all')}
-						class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
+						class="col-span-2 sm:col-span-1 inline-flex h-9 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer transition-colors"
 					>
 						<X class="h-3.5 w-3.5" />
 						<span>Clear</span>
@@ -1344,22 +1344,6 @@
 					</table>
 				</div>
 			</div>
-
-			{#if rawReports.length > 0 && rawReports[0]}
-				{@const first = rawReports[0]}
-				<div class={`flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border text-xs font-medium ${first?.isReconciled ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' : 'bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400'}`}>
-					<div class="flex items-center gap-2">
-						{#if first?.isReconciled}
-							<CheckCircle2 class="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-							<span><strong>Reconciliation Verified:</strong> Expected profit across all salesmen matches the Sales Entries totals perfectly.</span>
-						{:else}
-							<AlertCircle class="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-							<span><strong>Reconciliation Warning:</strong> Expected profit difference of {first?.reconciliationDifference ?? 0} BHD detected between booking tables and salesmen totals.</span>
-						{/if}
-					</div>
-					<span class="text-[11px] font-mono text-muted-foreground">Authoritative Bookings Aggregate</span>
-				</div>
-			{/if}
 		{/if}
 	{/if}
 </div>
