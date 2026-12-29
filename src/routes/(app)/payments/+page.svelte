@@ -17,21 +17,51 @@
 
 	let filterStatus = $state('');
 	let filterPortal = $state('');
+	let filterSource = $state('');
 	let filterMonth = $state('');
 	let filterYear = $state('');
 
 	let payModalOpen = $state(false);
 
+	function paymentSourceName(p: SalaryPayment): string {
+		return (p.bankAccountName || p.cashAccountName || '').trim();
+	}
+
+	const availableSourceNames = $derived.by(() => {
+		const names = new Set<string>();
+		for (const p of payments) {
+			const name = paymentSourceName(p);
+			if (name) names.add(name);
+		}
+		return Array.from(names).sort((a, b) => a.localeCompare(b));
+	});
+
+	const hasUnassignedSource = $derived(
+		payments.some((p) => !paymentSourceName(p))
+	);
+
+	const filteredPayments = $derived.by(() => {
+		if (!filterSource) return payments;
+		if (filterSource === '__unassigned__') {
+			return payments.filter((p) => !paymentSourceName(p));
+		}
+		if (filterSource.startsWith('__method__:')) {
+			const method = filterSource.slice('__method__:'.length);
+			return payments.filter((p) => p.paymentMethod === method);
+		}
+		return payments.filter((p) => paymentSourceName(p) === filterSource);
+	});
+
 	const totalPaidAmount = $derived(
-		payments.filter((p) => p.status === 'Paid').reduce((sum, p) => sum + p.netSalary, 0)
+		filteredPayments.filter((p) => p.status === 'Paid').reduce((sum, p) => sum + p.netSalary, 0)
 	);
 	const totalPendingAmount = $derived(
-		payments
+		filteredPayments
 			.filter((p) => p.status === 'Pending' || p.status === 'PendingAccount')
 			.reduce((sum, p) => sum + p.netSalary, 0)
 	);
 	const hasActiveFilters = $derived(
-		Boolean(filterStatus || filterPortal || filterMonth || filterYear)
+		Boolean(filterStatus || filterPortal || filterSource || filterMonth || filterYear)
 	);
 
 	async function loadPayments() {
@@ -116,7 +146,7 @@
 	<div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
 		<div class="rounded-2xl border border-border bg-card p-5 shadow-xs">
 			<div class="text-xs text-muted-foreground">Records</div>
-			<div class="mt-2 text-2xl font-bold">{payments.length}</div>
+			<div class="mt-2 text-2xl font-bold">{filteredPayments.length}</div>
 		</div>
 		<div class="rounded-2xl border border-border bg-card p-5 shadow-xs">
 			<div class="text-xs text-muted-foreground">Paid</div>
@@ -162,6 +192,29 @@
 				<option value="Other">Other</option>
 			</select>
 
+			<select
+				id="pf-source"
+				aria-label="Filter by source"
+				bind:value={filterSource}
+				class="h-9 rounded-xl border border-border bg-background px-3 text-xs font-medium cursor-pointer"
+			>
+				<option value="">All Sources</option>
+				<optgroup label="By Payment Type">
+					<option value="__method__:Bank Account">All Bank Accounts</option>
+					<option value="__method__:Cash Account">All Cash Accounts</option>
+					{#if hasUnassignedSource}
+						<option value="__unassigned__">Awaiting Accountant</option>
+					{/if}
+				</optgroup>
+				{#if availableSourceNames.length > 0}
+					<optgroup label="Accounts">
+						{#each availableSourceNames as src}
+							<option value={src}>{src}</option>
+						{/each}
+					</optgroup>
+				{/if}
+			</select>
+
 			<input
 				id="pf-month"
 				type="number"
@@ -198,6 +251,7 @@
 					onclick={() => {
 						filterStatus = '';
 						filterPortal = '';
+						filterSource = '';
 						filterMonth = '';
 						filterYear = '';
 						loadPayments();
@@ -237,14 +291,14 @@
 						<tr>
 							<td colspan="8" class="px-5 py-12 text-center text-muted-foreground">Loading payouts...</td>
 						</tr>
-					{:else if payments.length === 0}
+					{:else if filteredPayments.length === 0}
 						<tr>
 							<td colspan="8" class="px-5 py-12 text-center text-muted-foreground">
 								No salary payouts match the current filters.
 							</td>
 						</tr>
 					{:else}
-						{#each payments as pay}
+						{#each filteredPayments as pay}
 							<tr class="hover:bg-muted/20 transition-colors">
 								<td class="px-5 py-4">
 									<a href={`/staff/${pay.salaryProfileId}`} class="font-medium hover:text-primary hover:underline">
