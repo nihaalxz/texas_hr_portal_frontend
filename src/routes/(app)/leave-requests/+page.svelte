@@ -16,6 +16,7 @@
 	import WalletReadWriteDrawer from '$lib/features/hr/WalletReadWriteDrawer.svelte';
 	import { canWriteHr, sessionUser } from '$lib/auth/session';
 	import { hrApi } from '$lib/features/hr/hrApi';
+	import { refreshNavBadges } from '$lib/stores/nav-badges';
 	import { formatDate, todayIsoDate } from '$lib/formatters/date';
 	import { formatMoney, formatSignedMoney } from '$lib/formatters/money';
 	import type { HrStaffDirectoryItem, LeaveRequest } from '$lib/types/hr';
@@ -256,6 +257,7 @@
 			banner = `Leave request saved for ${selectedStaff.name}.`;
 			staffDirectory = await hrApi.getStaffDirectory();
 			await loadAll();
+			void refreshNavBadges(true);
 		} catch (err) {
 			createError = err instanceof Error ? err.message : 'Failed to create leave request.';
 		} finally {
@@ -299,6 +301,7 @@
 			banner = `Leave request #${reviewingItem.id} marked as ${reviewAction}.`;
 			staffDirectory = await hrApi.getStaffDirectory();
 			await loadAll();
+			void refreshNavBadges(true);
 		} catch (err) {
 			reviewError = err instanceof Error ? err.message : 'Failed to process leave request.';
 		} finally {

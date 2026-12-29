@@ -16,6 +16,7 @@
 	import RecordSalaryPaymentModal from '$lib/features/hr/RecordSalaryPaymentModal.svelte';
 	import { canWriteHr, sessionUser } from '$lib/auth/session';
 	import { hrApi } from '$lib/features/hr/hrApi';
+	import { refreshNavBadges } from '$lib/stores/nav-badges';
 	import { formatMoney, formatSignedMoney } from '$lib/formatters/money';
 	import { formatDate, formatDateTime, formatMonthYear, todayIsoDate } from '$lib/formatters/date';
 	import type { HrEmployeeDossier, HrStaffDirectoryItem } from '$lib/types/hr';
@@ -185,6 +186,7 @@
 			await hrApi.updatePaymentStatus(paymentId, 'Cancelled');
 			banner = `Salary payout #${paymentId} cancelled.`;
 			await loadDossier();
+			void refreshNavBadges(true);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Failed to cancel payout.';
 		}
@@ -793,5 +795,6 @@
 	onCreated={() => {
 		banner = 'Salary payout request submitted to Accounts Portal.';
 		loadDossier();
+		void refreshNavBadges(true);
 	}}
 />

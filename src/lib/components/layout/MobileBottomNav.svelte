@@ -2,6 +2,7 @@
 	import { page } from '$app/stores';
 	import { LayoutDashboard, CalendarOff, Bell, Banknote, BarChart3 } from '@lucide/svelte';
 	import { sessionUser } from '$lib/auth/session';
+	import { getNavBadgeCount, navBadges } from '$lib/stores/nav-badges';
 
 	const items = [
 		{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -26,13 +27,22 @@
 			{#each items as item (item.href)}
 				{@const Icon = item.icon}
 				{@const active = isActive(item.href, $page.url.pathname)}
+				{@const badgeCount = getNavBadgeCount($navBadges, item.href)}
 				<a
 					href={item.href}
 					class={`flex flex-col items-center justify-center flex-1 h-full gap-1 transition-all duration-200 text-center ${
 						active ? 'text-primary font-bold' : 'text-muted-foreground hover:text-foreground'
 					}`}
 				>
-					<Icon class="h-5 w-5 shrink-0" />
+					<span class="relative inline-flex shrink-0">
+						<Icon class="h-5 w-5 shrink-0" />
+						{#if badgeCount > 0}
+							<span
+								class="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-card"
+								aria-label="{badgeCount} pending"
+							></span>
+						{/if}
+					</span>
 					<span class="text-[10px] font-medium tracking-tight">{item.label}</span>
 				</a>
 			{/each}

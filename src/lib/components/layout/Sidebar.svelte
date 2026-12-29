@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import {
 		LayoutDashboard,
 		CalendarOff,
@@ -19,14 +19,38 @@
 		sessionUser
 	} from '$lib/auth/session';
 	import { hrApi } from '$lib/features/hr/hrApi';
+	import {
+		getNavBadgeCount,
+		navBadges,
+		refreshNavBadges,
+		resetNavBadges
+	} from '$lib/stores/nav-badges';
 
 	let collapsed = $state(false);
+	let pollInterval: ReturnType<typeof setInterval> | null = null;
 
 	onMount(() => {
 		try {
 			collapsed = localStorage.getItem('hr_sidebar_collapsed') === 'true';
 		} catch {
 			// ignore storage errors
+		}
+		void refreshNavBadges();
+		pollInterval = setInterval(() => {
+			if (!document.hidden) {
+				void refreshNavBadges();
+			}
+		}, 60_000);
+	});
+
+	afterNavigate(() => {
+		void refreshNavBadges();
+	});
+
+	onDestroy(() => {
+		if (pollInterval) {
+			clearInterval(pollInterval);
+			pollInterval = null;
 		}
 	});
 
@@ -72,6 +96,7 @@
 			// ignore
 		} finally {
 			clearSession();
+			resetNavBadges();
 			await goto('/login');
 		}
 	}
@@ -133,9 +158,10 @@
 		{#each navItems as item (item.href)}
 			{@const Icon = item.icon}
 			{@const active = isActive(item.href, $page.url.pathname)}
+			{@const badgeCount = getNavBadgeCount($navBadges, item.href)}
 			<a
 				href={item.href}
-				title={collapsed ? item.label : undefined}
+				title={collapsed ? (badgeCount > 0 ? `${item.label} (${badgeCount})` : item.label) : undefined}
 				class={`flex items-center rounded-xl text-xs font-semibold transition-all duration-200 ${
 					collapsed
 						? `justify-center h-10 ${
@@ -150,9 +176,27 @@
 							}`
 				}`}
 			>
-				<Icon class="h-4.5 w-4.5 shrink-0" />
+				<span class="relative inline-flex shrink-0">
+					<Icon class="h-4.5 w-4.5 shrink-0" />
+					{#if collapsed && badgeCount > 0}
+						<span
+							class="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-card"
+							aria-hidden="true"
+						></span>
+					{/if}
+				</span>
 				{#if !collapsed}
-					<span class="truncate">{item.label}</span>
+					<span class="truncate flex-1">{item.label}</span>
+					{#if badgeCount > 0}
+						<span class="ml-auto inline-flex items-center gap-1.5 shrink-0" title="{badgeCount} pending">
+							<span class="h-2 w-2 rounded-full bg-red-500" aria-hidden="true"></span>
+							<span
+								class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500/12 px-1.5 text-[10px] font-bold text-red-600 tabular-nums"
+							>
+								{badgeCount > 99 ? '99+' : badgeCount}
+							</span>
+						</span>
+					{/if}
 				{/if}
 			</a>
 		{/each}

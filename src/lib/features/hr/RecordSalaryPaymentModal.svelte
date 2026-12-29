@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { AlertCircle } from '@lucide/svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
+	import SearchableSelect from '$lib/components/ui/SearchableSelect.svelte';
 	import { todayIsoDate } from '$lib/formatters/date';
 	import { formatMoney, formatSignedMoney } from '$lib/formatters/money';
 	import { hrApi } from '$lib/features/hr/hrApi';
@@ -36,6 +37,14 @@
 
 	const configuredStaff = $derived(
 		staffOptions.filter((s) => s.hasSalaryProfile && s.salaryProfileId)
+	);
+
+	const staffSelectOptions = $derived(
+		configuredStaff.map((s) => ({
+			id: s.salaryProfileId!,
+			name: `${s.name} (${s.employeeCode})`,
+			subtext: `${s.portalType} · Basic: ${formatMoney(s.basicSalary, s.currency)} · Wallet: ${formatSignedMoney(s.wallet, s.currency)}`
+		}))
 	);
 
 	const selectedStaff = $derived(
@@ -124,23 +133,19 @@
 		<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 			<div>
 				<label for="pay-staff" class="mb-1.5 block text-xs font-medium">Staff Member *</label>
-				<select
+				<SearchableSelect
 					id="pay-staff"
+					options={staffSelectOptions}
+					bind:value={selectedProfileId}
 					disabled={Boolean(fixedProfileId)}
-					value={selectedProfileId}
-					onchange={(e) => {
-						const id = Number(e.currentTarget.value);
+					placeholder="-- Select Staff Member --"
+					searchPlaceholder="Search staff name, code, portal..."
+					onchange={(val) => {
+						const id = Number(val);
 						selectedProfileId = id;
 						applyProfileDefaults(id);
 					}}
-					class="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm disabled:bg-muted"
-				>
-					{#each configuredStaff as s}
-						<option value={s.salaryProfileId}>
-							{s.name} ({s.employeeCode})
-						</option>
-					{/each}
-				</select>
+				/>
 			</div>
 
 			<div>

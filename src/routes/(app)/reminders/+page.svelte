@@ -16,6 +16,7 @@
 	import Modal from '$lib/components/ui/Modal.svelte';
 	import { canWriteHr, sessionUser } from '$lib/auth/session';
 	import { hrApi } from '$lib/features/hr/hrApi';
+	import { refreshNavBadges } from '$lib/stores/nav-badges';
 	import { formatDate, formatMonthYear, todayIsoDate } from '$lib/formatters/date';
 	import type { HrStaffDirectoryItem, ReminderFrequency, StaffReminder } from '$lib/types/hr';
 
@@ -222,6 +223,7 @@
 			}
 			modalOpen = false;
 			await loadAll();
+			void refreshNavBadges(true);
 		} catch (err) {
 			formError = err instanceof Error ? err.message : 'Failed to save reminder.';
 		} finally {
@@ -234,6 +236,7 @@
 			await hrApi.setStaffReminderActive(item.id, !item.isActive);
 			banner = `Reminder "${item.title}" ${!item.isActive ? 'activated' : 'paused'}.`;
 			await loadAll();
+			void refreshNavBadges(true);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unable to update reminder status.';
 		}
@@ -244,6 +247,7 @@
 			await hrApi.deleteStaffReminder(item.id);
 			banner = `Deleted reminder "${item.title}".`;
 			await loadAll();
+			void refreshNavBadges(true);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unable to delete reminder.';
 		}
@@ -259,6 +263,7 @@
 			});
 			banner = `Marked "${item.title}" completed for ${formatMonthYear(item.currentCycleMonth, item.currentCycleYear)}.`;
 			await loadAll();
+			void refreshNavBadges(true);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unable to mark reminder completed.';
 		}
@@ -274,6 +279,7 @@
 			});
 			banner = `Reopened "${item.title}" for ${formatMonthYear(item.currentCycleMonth, item.currentCycleYear)}.`;
 			await loadAll();
+			void refreshNavBadges(true);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Unable to reopen reminder.';
 		}
